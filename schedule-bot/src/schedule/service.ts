@@ -10,6 +10,7 @@ import {
   upsertGroup,
 } from "../lib/db";
 import { nowSec, todayKey } from "../lib/time";
+import { mockPage } from "../mock";
 import { parseSchedule, type Recipe } from "./parser";
 
 const UA =
@@ -63,6 +64,23 @@ export async function fetchPage(url: string, baseUrl?: string): Promise<string> 
   return new TextDecoder("utf-8").decode(buf);
 }
 
+// Демо-страницы /mock/* отдаём напрямую из кода: subrequest воркера
+// к собственному адресу на workers.dev возвращает 404.
+async function fetchForSync(env: Env, url: string, baseUrl: string): Promise<string> {
+  const absolute = new URL(url, baseUrl);
+  try {
+    const base = new URL(baseUrl);
+    if (absolute.origin === base.origin && absolute.pathname.startsWith("/mock/")) {
+      const kind = absolute.pathname.slice(6).replace(/\.html$/, "");
+      const page = mockPage(kind, env);
+      if (page) return page;
+    }
+  } catch {
+    // не мок — идём в сеть.
+  }
+  return fetchPage(absolute.toString());
+}
+
 function recipeOf(source: SourceRow): Recipe {
   if (!source.config) return source.parser === "auto" ? {} : { type: source.parser as Recipe["type"] };
   try {
@@ -87,7 +105,7 @@ export async function syncSource(env: Env, source: SourceRow, force = false): Pr
   const started = nowSec();
   const firstSync = !source.last_ok_at;
   try {
-    const page = await fetchPage(source.url, base);
+    const page = await fetchForSync(env, source.url, base);
     const baseResult = parseSchedule(page, new URL(source.url, base).toString(), recipeOf(source));
     if (!baseResult.days.length && !baseResult.groups.length) {
       throw new Error("страница распознана, но занятия и группы не найдены");
@@ -119,7 +137,7 @@ export async function syncSource(env: Env, source: SourceRow, force = false): Pr
       let days = baseResult.days;
       if (group.url && group.url !== source.url) {
         try {
-          const html = await fetchPage(group.url, base);
+          const html = await fetchForSync(env, group.url, base);
           const result = parseSchedule(html, group.url, { ...recipeOf(source), skipGroups: true });
           if (result.days.length) days = result.days;
         } catch {
