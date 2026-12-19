@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "schedule-widget-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "ADMIN_TG_ID": "7549243389",
+    "TZ_NAME": "Europe/Moscow",
+    "WIDGET_PRICE": "100",
+    "WIDGET_DAYS": "30",
+    "BOT_USERNAME": "nextpara_bot",
+    "PUBLIC_BASE_URL": "https://schedule-widget-bot.orskiyghost.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "schedule-db",
+      "database_id": "20fb9b31-78c1-422c-9428-fed5f76d1f35",
+      "migrations_dir": "src/db"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "rules": [
+    { "type": "Text", "globs": ["**/*.widget.js"], "fallthrough": true }
+  ]
+}
