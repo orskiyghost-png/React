@@ -89,7 +89,7 @@ export async function widgetPayload(env: Env, token: string): Promise<WidgetResp
 
   return {
     status: 200,
-    cacheControl: "public, max-age=300",
+    cacheControl: "private, max-age=120",
     body: {
       status: "ok",
       version: 1,

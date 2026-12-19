@@ -422,11 +422,17 @@ function addStaleBadge(parent, ctx, compact) {
 
 function addHeroCard(parent, ctx, options) {
   const compact = !!options.compact;
+  const dense = !!options.dense;
   const showProgress = options.progress !== false && ctx.isCurrent && ctx.focus;
   const card = parent.addStack();
   card.layoutVertically();
-  card.spacing = compact ? 2 : 4;
-  card.setPadding(compact ? 7 : 10, compact ? 9 : 12, compact ? 7 : 10, compact ? 9 : 12);
+  card.spacing = compact ? 2 : dense ? 3 : 4;
+  card.setPadding(
+    compact ? 7 : dense ? 8 : 11,
+    compact ? 9 : dense ? 11 : 13,
+    compact ? 7 : dense ? 8 : 11,
+    compact ? 9 : dense ? 11 : 13,
+  );
   card.cornerRadius = compact ? 12 : 16;
   card.backgroundColor = ctx.accentSoft;
   card.borderColor = ctx.accentBorder;
@@ -462,7 +468,7 @@ function addHeroCard(parent, ctx, options) {
   }
 
   const lesson = ctx.focus;
-  addText(card, lesson.subject, weightFont(compact ? 13.5 : 15.5, "semibold"), new Color(ctx.base.text), {
+  addText(card, lesson.subject, weightFont(compact ? 13.5 : dense ? 15 : 16, "semibold"), new Color(ctx.base.text), {
     lines: compact ? 1 : 2,
     scale: 0.78,
   });
@@ -473,25 +479,25 @@ function addHeroCard(parent, ctx, options) {
     if (lesson.teacher) meta.push(lesson.teacher);
     if (lesson.kind) meta.push(lesson.kind);
     if (meta.length) {
-      addText(card, meta.join(" · "), weightFont(10.5, "medium"), new Color(ctx.base.muted), { lines: 1, scale: 0.8 });
+      addText(card, meta.join(" · "), weightFont(dense ? 10 : 10.5, "medium"), new Color(ctx.base.muted), { lines: 1, scale: 0.8 });
     }
   }
 
   if (showProgress) {
-    addProgress(card, options.barWidth || (compact ? 88 : 268), compact ? 3.5 : 4.5, ctx.progress, new Color(ctx.base.track, 0.9), ctx.accent);
+    addProgress(card, options.barWidth || (compact ? 88 : 268), compact ? 3.5 : dense ? 4 : 4.5, ctx.progress, new Color(ctx.base.track, 0.9), ctx.accent);
     const times = card.addStack();
     times.layoutHorizontally();
     times.centerAlignContent();
-    addText(times, lesson.start, digitFont(compact ? 8.5 : 9.5, "medium"), new Color(ctx.base.muted), { lines: 1 });
+    addText(times, lesson.start, digitFont(compact ? 8.5 : dense ? 9 : 10, "medium"), new Color(ctx.base.muted), { lines: 1 });
     times.addSpacer();
-    addText(times, lesson.end, digitFont(compact ? 8.5 : 9.5, "medium"), new Color(ctx.base.muted), { lines: 1 });
+    addText(times, lesson.end, digitFont(compact ? 8.5 : dense ? 9 : 10, "medium"), new Color(ctx.base.muted), { lines: 1 });
   } else if (!compact) {
     const times = card.addStack();
     times.layoutHorizontally();
     times.centerAlignContent();
     addSymbol(times, "clock", 10, new Color(ctx.base.muted));
     times.addSpacer(4);
-    addText(times, lesson.start + "–" + lesson.end, digitFont(10.5, "semibold"), new Color(ctx.base.text), { lines: 1 });
+    addText(times, lesson.start + "–" + lesson.end, digitFont(dense ? 10 : 10.5, "semibold"), new Color(ctx.base.text), { lines: 1 });
   }
 }
 
@@ -545,10 +551,10 @@ function renderSmall(widget, ctx) {
 }
 
 function renderMedium(widget, ctx) {
-  widget.setPadding(14, 16, 12, 16);
+  widget.setPadding(11, 16, 10, 16);
   addHeader(widget, ctx, false);
-  widget.addSpacer(7);
-  addHeroCard(widget, ctx, { compact: false, barWidth: 276 });
+  widget.addSpacer(6);
+  addHeroCard(widget, ctx, { compact: false, dense: true, barWidth: 276 });
   widget.addSpacer();
   if (ctx.nextAfter.length) {
     addNextRow(widget, ctx, ctx.nextAfter[0], "Дальше");
@@ -565,11 +571,11 @@ function renderMedium(widget, ctx) {
 }
 
 function renderLarge(widget, ctx) {
-  widget.setPadding(16, 16, 14, 16);
+  widget.setPadding(15, 16, 12, 16);
   addHeader(widget, ctx, false);
-  widget.addSpacer(9);
+  widget.addSpacer(8);
   addHeroCard(widget, ctx, { compact: false, barWidth: 264 });
-  widget.addSpacer(11);
+  widget.addSpacer(10);
 
   const section = widget.addStack();
   section.layoutHorizontally();
@@ -587,7 +593,7 @@ function renderLarge(widget, ctx) {
     addText(empty, "Занятий нет", weightFont(13, "semibold"), new Color(ctx.base.text), { lines: 1 });
     addText(empty, "Расписание на ближайшие дни пустое", weightFont(11, "medium"), new Color(ctx.base.muted), { lines: 1 });
   } else {
-    const limit = 7;
+    const limit = 6;
     for (let i = 0; i < Math.min(ctx.lessons.length, limit); i++) {
       const lesson = ctx.lessons[i];
       const isCurrent = i === ctx.currentIdx;
@@ -596,7 +602,7 @@ function renderLarge(widget, ctx) {
       row.layoutHorizontally();
       row.centerAlignContent();
       row.spacing = 7;
-      row.setPadding(4, 6, 4, 6);
+      row.setPadding(3, 6, 3, 6);
       row.cornerRadius = 7;
       if (isCurrent) row.backgroundColor = ctx.accentSoft;
 
@@ -641,7 +647,7 @@ function renderLarge(widget, ctx) {
       row.layoutHorizontally();
       row.centerAlignContent();
       row.spacing = 7;
-      row.setPadding(4, 6, 4, 6);
+      row.setPadding(3, 6, 3, 6);
       addText(row, lesson.start, digitFont(11, "medium"), new Color(ctx.base.muted), { lines: 1 });
       const dot = row.addStack();
       dot.size = new Size(5, 5);
